@@ -1,6 +1,12 @@
 # SOC Investigation Simulator
 
-Investigate three simulated SOC incidents, write a report, and compare it with the scenario reference answers. You can play a non-AI version via https://soc-detective-app.streamlit.app/
+Investigate three simulated SOC incidents, write a report, and compare it with the scenario reference answers.
+
+## Play Online
+
+[Play the SOC Investigation Simulator](https://soc-detective-app.streamlit.app/) and see how you would investigate a simulated incident.
+
+The online Demo runs in your browser with no installation or API key required. For optional AI-powered evaluation, follow the [Local Edition setup guide](AI_SETUP_GUIDE.md).
 
 ## Set Up with Your Favourite AI Assistant
 
