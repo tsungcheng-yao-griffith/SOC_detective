@@ -1,0 +1,193 @@
+[
+ {
+    "id": "INC001",
+    "title": "Suspicious Login Activity",
+
+    "description": "Multiple failed login attempts were detected for user jsmith. A successful login later occurred from an IP address located in US. The user is normally based in Sydney.",
+
+    "root_cause": "Credential compromise via phishing email",
+
+    "actions": {
+      "Check authentication logs": {
+        "cost": 2,
+        "result": "Authentication logs show 15 failed attempts followed by a successful login from IP 198.51.100.74."
+      },
+
+      "Check endpoint telemetry": {
+        "cost": 4,
+        "result": "Endpoint telemetry shows powershell.exe launched under jsmith's account shortly after login and initiated an outbound TCP connection to 198.51.100.74:4444. EDR flagged the process for suspected reverse-shell behaviour. Simulated command line: powershell.exe -NoProfile -WindowStyle Hidden -Command \"[SIMULATED_REVERSE_SHELL destination=198.51.100.74 port=4444]\"."
+      },
+
+      "Review email gateway logs": {
+        "cost": 3,
+        "result": "Email logs show the user received a phishing email with a fake Microsoft login page earlier that day."
+      },
+
+      "Escalate to client": {
+        "cost": 6,
+        "result": "User confirms clicking a link in an email asking to reauthenticate. Also, he has never been to USA."
+      },
+
+      "Reset user password": {
+        "cost": 1,
+        "result": "Password reset successfully."
+      }
+    },
+
+    "key_artifacts_and_answers": {
+
+      "key_artifacts": [
+        "Successful login from an unfamiliar US IP",
+        "Multiple failed login attempts",
+        "Suspicious PowerShell command",
+        "Phishing email detected",
+        "Suspected PowerShell reverse shell connecting to 198.51.100.74:4444"
+      ],
+
+      "correct_conclusion": "User credentials were compromised through a phishing email leading to unauthorized login activity.",
+
+      "recommended_response": [
+        "Reset user password",
+        "Revoke active sessions",
+        "Investigate endpoint for persistence",
+        "Consider isolating the affected endpoint pending further investigation",
+        "Block phishing sender domain",
+        "Investigate outbound traffic to 198.51.100.74 to identify affected hosts, connection times, and potential data exfiltration"
+      ]
+    }
+  }
+,{
+  "id": "INC003",
+  "title": "Suspected Brute Force on Local Account",
+
+  "description": "An alert was triggered indicating multiple failed login attempts on a local account. Over a 30-minute period, 9 failed login attempts were observed using usernames similar to the legitimate user 'avery.lee', such as 'lee.avery', 'averylee', and 'avery.lee1'. The 10th attempt was successful using the correct username. The pattern appears suspicious due to repeated failures followed by a successful login.",
+
+  "root_cause": "Legitimate user confusion due to prior device usage by another individual, leading to incorrect username attempts before successful login",
+
+  "actions": {
+    "Check authentication logs": {
+      "cost": 2,
+      "result": "Authentication logs show 9 failed login attempts followed by a successful login on the 10th attempt using the correct username 'avery.lee'. All attempts originated from the same device."
+    },
+
+    "Check device login history": {
+      "cost": 3,
+      "result": "Device logs show that another user account was logged into the device shortly before the failed login attempts."
+    },
+
+    "Check endpoint telemetry": {
+      "cost": 4,
+      "result": "No suspicious processes or anomalous activity detected after the successful login. System behaviour remains normal."
+    },
+
+    "Escalate to user": {
+      "cost": 6,
+      "result": "User confirms they were logged out due to another user using the device and struggled to recall the correct username format before eventually logging in successfully."
+    },
+
+    "Check account lockout policy": {
+      "cost": 2,
+      "result": "The lockout threshold is 10 failed attempts per account. The failed attempts used nonexistent username variations; the subsequent login to avery.lee succeeded. No account was locked."
+    },
+
+    "Reset user password": {
+      "cost": 1,
+      "result": "Password reset successfully."
+    }
+  },
+
+  "key_artifacts_and_answers": {
+
+    "key_artifacts": [
+      "9 failed login attempts followed by a successful login",
+      "Username variations similar to legitimate user",
+      "All attempts originated from the same device",
+      "Device previously used by another user",
+      "No suspicious activity after successful login",
+      "User confirmation of login confusion"
+    ],
+
+    "correct_conclusion": "The activity was a false positive. The failed login attempts followed by a successful login were caused by the legitimate user entering incorrect username variations after being logged out due to prior device usage by another individual.",
+
+    "recommended_response": [
+      "No account compromise detected",
+      "No password reset required unless user requests",
+      "Educate user on correct username format",
+      "Close alert as benign activity"
+    ]
+  },
+
+  "common_mistakes": [
+    "Assuming brute force attack due to multiple failures followed by success",
+    "Ignoring that all login attempts originated from the same device",
+    "Overlooking lack of suspicious activity after login",
+    "Resetting password unnecessarily",
+    "Declaring a confirmed compromise without checking the available evidence"
+  ]
+},
+{
+  "id": "INC002",
+  "title": "Impossible Traveller Alert",
+
+  "description": "An alert was triggered for user mjones indicating an 'impossible travel' event. The user successfully authenticated from Brisbane, Australia, and within 5 minutes, another successful login was recorded from an IP address geolocated in the United States. The activity appears suspicious given the short time interval.",
+
+  "root_cause": "Legitimate login via corporate GlobalProtect VPN causing geolocation anomaly",
+
+  "actions": {
+    "Check authentication logs": {
+      "cost": 2,
+      "result": "Authentication logs show two successful logins: one from Brisbane (AU) followed by another from IP 203.0.113.44 (US) within 5 minutes."
+    },
+
+    "Check endpoint telemetry": {
+      "cost": 4,
+      "result": "Endpoint telemetry shows the GlobalProtect VPN client was activated between the two login events."
+    },
+
+    "Review VPN logs": {
+      "cost": 3,
+      "result": "VPN logs confirm that mjones connected from the same managed device before the second login. The relevant application traffic used the corporate US gateway, whose public egress IP was 203.0.113.44, matching the authentication log."
+    },
+
+    "Escalate to client": {
+      "cost": 6,
+      "result": "User confirms they connected to the corporate VPN while working remotely."
+    },
+
+    "Check user baseline behaviour": {
+      "cost": 3,
+      "result": "User mjones has a history of using GlobalProtect VPN regularly during remote work."
+    },
+
+    "Reset user password": {
+      "cost": 1,
+      "result": "Password reset successfully."
+    }
+  },
+
+  "key_artifacts_and_answers": {
+
+    "key_artifacts": [
+      "Login from Australia followed by US within short time",
+      "GlobalProtect VPN activation on endpoint",
+      "VPN logs confirming US gateway usage",
+      "User history of VPN usage"
+    ],
+
+    "correct_conclusion": "The impossible travel alert was a false positive caused by legitimate use of the corporate GlobalProtect VPN, which routes traffic through a US gateway.",
+
+    "recommended_response": [
+      "No account compromise detected",
+      "Close alert as false positive",
+      "Document VPN-related geolocation behaviour",
+      "Consider tuning detection rules for VPN traffic"
+    ]
+  },
+
+  "common_mistakes": [
+    "Assuming account compromise without checking VPN usage",
+    "Resetting user password unnecessarily",
+    "Escalating incident without validating endpoint telemetry",
+    "Ignoring historical user behaviour patterns"
+  ]
+}]
