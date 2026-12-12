@@ -1,6 +1,6 @@
 # SOC Investigation Simulator
 
-Investigate three simulated SOC incidents, write a report, and compare it with the scenario reference answers.
+Investigate three simulated SOC incidents, write a report, and compare it with the scenario reference answers. You can play online using https://soc-detective-app.streamlit.app/
 
 ## Set Up with Your Favourite AI Assistant
 
