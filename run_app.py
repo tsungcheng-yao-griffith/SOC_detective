@@ -305,6 +305,14 @@ if not st.session_state.finished or demo_complete:
         st.divider()
         st.subheader("🚨 Incident Alert")
         st.write(incident["description"])
+        if incident.get("id") == "INC001":
+            st.info(
+                "**Your task**\n\n"
+                "Investigate the alert and decide whether the sign-in activity is suspicious. "
+                "Use your limited investigation time to gather evidence, then submit a short "
+                "report explaining your assessment, the evidence behind it, and what you "
+                "recommend doing next."
+            )
 
         time_used = st.session_state.time
         col1, col2 = st.columns(2)
